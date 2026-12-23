@@ -75,7 +75,7 @@
         We introduce <strong>HiGym</strong>, a high-dimensional continuous control benchmark built on DMControl. HiGym comprises six environment families with multiple tasks and six embodiment complexities. We isolate action-space scaling by keeping tasks and dynamics as similar as possible while increasing degrees of freedom via a principled embodiment-scaling procedure that recursively splits joints to reach target dimensionalities. This yields matched task variants that differ primarily in action dimension.
       </p>
       <p>
-        Across PPO, TD-MPC2, and TD-M(PC)<sup>2</sup>, we find that model-based methods degrade substantially less as dimensionality increases, preserving higher sample-efficiency and asymptotic performance than model-free baselines. Among model-based methods, we find that TD-M(PC)<sup>2</sup>'s policy-constraint loss provides a consistent further gain at high DoF locomotion tasks by suppressing value overestimation that arises from a structural mismatch between the learned policy and planner's behavior policy.
+        Across PPO, SAC, TD-MPC2, and TD-M(PC)<sup>2</sup>, we find that on-policy PPO collapses as dimensionality increases, whereas the three off-policy methods degrade gracefully. This collapse is not a tuning artifact: bounding PPO's exploration noise stops it from losing what it has learned but leaves most of the gap, while giving SAC either PPO's score-function policy gradient or only PPO's latest rollout to learn from reproduces a dimension-dependent failure. Among model-based methods, TD-M(PC)<sup>2</sup>'s policy-constraint loss provides a consistent further gain on high-DoF locomotion by suppressing the value overestimation that arises when the learned policy drifts from the planner's behavior policy.
       </p>
     </div>
   </div>
@@ -86,7 +86,7 @@
     <div class="section-head">
       <span class="eyebrow">Six families, one scaling axis</span>
       <h2>Joint-splitting: dimensionality <em>without confounds</em>.</h2>
-      <p class="lede">Given a base model with <em>n</em> actuated joints per kinematic chain, HiGym recursively subdivides each chain by inserting intermediate bodies at equal arc-length positions. Three invariants are preserved: <strong>total curvature budget</strong>, <strong>total limb mass</strong>, and <strong>collision geometry</strong>. Reward, episode length, and termination criteria are held identical across DoF variants within a family.</p>
+      <p class="lede">Given a base model with <em>n</em> actuated joints per kinematic chain, HiGym recursively subdivides each chain by inserting intermediate bodies at equal arc-length positions. Three invariants are preserved: <strong>total curvature budget</strong>, <strong>total limb mass</strong> (except in Walker and Reacher), and <strong>collision geometry</strong>. Reward, episode length, and termination criteria are held identical across DoF variants within a family.</p>
     </div>
 
     <div class="split">
@@ -181,13 +181,13 @@
     <div class="findings">
       <div class="finding">
         <span class="num">01</span>
-        <h3>Dimensionality is a universal bottleneck.</h3>
-        <p>Every algorithm degrades with <em>d</em>, but the failure mode differs by class: PPO fails to learn beyond 32 to 64 DoF, and we trace this collapse to PPO's clipped surrogate objective.</p>
+        <h3>PPO fails at high DoF mainly due to algorithmic gaps.</h3>
+        <p>PPO collapses beyond 32&ndash;64 DoF, while SAC, TD-MPC2, and TD-M(PC)<sup>2</sup> degrade gracefully. Bounding PPO's exploration noise stops PPO from losing what it has learned but leaves most of its gap to SAC. Moreover, PPO's single scalar advantage and on-policy sampling, each reproduce a DoF-dependent failure when used with SAC.</p>
       </div>
       <div class="finding">
         <span class="num">02</span>
-        <h3>Model-based methods are substantially more robust.</h3>
-        <p>Both TD-MPC2 variants preserve sample efficiency and asymptotic performance at high DoF, suggesting that planning in a fixed-dimensional latent space might scale better than on-policy rollouts in the physical action space.</p>
+        <h3>At high DoF, the stronger method depends on the embodiment.</h3>
+        <p>SAC and both TD-MPC2 variants reach similar final scores up to 64 DoF; beyond that, SAC learns fastest on 128&ndash;256-DoF locomotion and leads on Walker, whereas TD-M(PC)<sup>2</sup> learns at least 3&times; faster than SAC on Humanoid.</p>
       </div>
       <div class="finding">
         <span class="num">03</span>

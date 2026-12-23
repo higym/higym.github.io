@@ -7,7 +7,10 @@
 <meta name="description" content="HiGym is a continuous-control benchmark that isolates action-space scaling, with matched task variants spanning 2 to 512 degrees of freedom across six embodiment families." />
 <meta property="og:title" content="HiGym: Learning to Act in High-Dimensional Spaces" />
 <meta property="og:description" content="A DMControl-based benchmark that isolates action-space scaling, with matched task variants spanning 2 to 512 degrees of freedom." />
-<meta property="og:image" content="assets/figures/f0_headline.png" />
+<meta property="og:image" content="https://higym.github.io/assets/figures/fig1_overview.png" />
+<meta property="og:url" content="https://higym.github.io/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://higym.github.io/assets/figures/fig1_overview.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
@@ -75,7 +78,7 @@
         We introduce <strong>HiGym</strong>, a high-dimensional continuous control benchmark built on DMControl. HiGym comprises six environment families with multiple tasks and six embodiment complexities. We isolate action-space scaling by keeping tasks and dynamics as similar as possible while increasing degrees of freedom via a principled embodiment-scaling procedure that recursively splits joints to reach target dimensionalities. This yields matched task variants that differ primarily in action dimension.
       </p>
       <p>
-        Across PPO, TD-MPC2, and TD-M(PC)<sup>2</sup>, we find that model-based methods degrade substantially less as dimensionality increases, preserving higher sample-efficiency and asymptotic performance than model-free baselines. Among model-based methods, we find that TD-M(PC)<sup>2</sup>'s policy-constraint loss provides a consistent further gain at high DoF locomotion tasks by suppressing value overestimation that arises from a structural mismatch between the learned policy and planner's behavior policy.
+        Across PPO, SAC, TD-MPC2, and TD-M(PC)<sup>2</sup>, we find that on-policy PPO collapses as dimensionality increases, whereas the three off-policy methods degrade gracefully. This collapse is not a tuning artifact: bounding PPO's exploration noise stops it from losing what it has learned but leaves most of the gap, while giving SAC either PPO's score-function policy gradient or only PPO's latest rollout to learn from reproduces a dimension-dependent failure. Among model-based methods, TD-M(PC)<sup>2</sup>'s policy-constraint loss provides a consistent further gain on high-DoF locomotion by suppressing the value overestimation that arises when the learned policy drifts from the planner's behavior policy.
       </p>
     </div>
   </div>
@@ -181,13 +184,13 @@
     <div class="findings">
       <div class="finding">
         <span class="num">01</span>
-        <h3>Dimensionality is a universal bottleneck.</h3>
-        <p>Every algorithm degrades with <em>d</em>, but the failure mode differs by class: PPO fails to learn beyond 32 to 64 DoF, and we trace this collapse to PPO's clipped surrogate objective.</p>
+        <h3>PPO fails at high DoF mainly due to algorithmic gaps.</h3>
+        <p>PPO collapses beyond 32&ndash;64 DoF, while SAC, TD-MPC2, and TD-M(PC)<sup>2</sup> degrade gracefully. Bounding PPO's exploration noise stops PPO from losing what it has learned but leaves most of its gap to SAC. Moreover, PPO's single scalar advantage and on-policy sampling, each reproduce a DoF-dependent failure when used with SAC.</p>
       </div>
       <div class="finding">
         <span class="num">02</span>
-        <h3>Model-based methods are substantially more robust.</h3>
-        <p>Both TD-MPC2 variants preserve sample efficiency and asymptotic performance at high DoF, suggesting that planning in a fixed-dimensional latent space might scale better than on-policy rollouts in the physical action space.</p>
+        <h3>At high DoF, the stronger method depends on the embodiment.</h3>
+        <p>SAC and both TD-MPC2 variants reach similar final scores up to 64 DoF; beyond that, SAC learns fastest on 128&ndash;256-DoF locomotion and leads on Walker, whereas TD-M(PC)<sup>2</sup> learns at least 3&times; faster than SAC on Humanoid.</p>
       </div>
       <div class="finding">
         <span class="num">03</span>
@@ -197,10 +200,31 @@
     </div>
 
     <div class="figure-block">
-      <img src="assets/figures/f6_avg_ranking.png" alt="Algorithm ranking by DoF and per embodiment family.">
+      <img src="assets/figures/fig1_overview.png" alt="Quadruped at increasing DoF and aggregate normalized IQM vs. DoF for PPO, SAC, TD-MPC2 and TD-M(PC)2.">
       <div class="cap">
-        <p><strong>Algorithm ranking by DoF (panel a).</strong> Mean rank averaged across all (family, task) cells at each DoF; bootstrap 95&percnt; CIs. PPO holds rank near 3 throughout; TD-MPC2 starts near rank 1.5 and degrades toward 2.5 at 128 to 256 DoF as value overestimation intensifies; TD-M(PC)<sup>2</sup> maintains rank 1 at high DoF.</p>
-        <p><strong>Per-embodiment ranking (panel b).</strong> TD-M(PC)<sup>2</sup>'s policy-constraint loss is most helpful for locomotion families (Cheetah, Walker, Quadruped, Humanoid CMU) and less so for manipulation (Finger, Reacher), where the underlying task remains effectively low-dimensional.</p>
+        <p><strong>HiGym benchmark overview.</strong> (a) Quadruped embodiment at increasing DoF via HiGym's joint-splitting procedure. (b) Normalized IQM vs. DoF, pooled over all tasks of the five families on the shared power-of-two DoF grid (only Finger and Reacher below 8 DoF, only locomotion above 64 DoF; Humanoid CMU, at 56 and 80 DoF, is in Figure 5 of the paper). Off-policy methods degrade far less than PPO, and TD-M(PC)<sup>2</sup>'s policy-constraint loss yields a consistent gain over TD-MPC2 at high DoF.</p>
+      </div>
+    </div>
+
+    <div class="figure-pair">
+      <div class="figure-block">
+        <img src="assets/figures/fig6_win_rate.png" alt="Rank-1 win rate: PPO 0%, SAC 22.9%, TD-MPC2 25.0%, TD-M(PC)2 52.1%.">
+        <div class="cap">
+          <p><strong>Rank-1 win rate across HiGym.</strong> Fraction of (family, task, DoF) cells in which each algorithm achieves the highest asymptotic IQM. TD-M(PC)<sup>2</sup> wins 52.1&percnt; of cells overall, TD-MPC2 25.0&percnt;, and SAC 22.9&percnt;, while PPO wins none.</p>
+        </div>
+      </div>
+      <div class="figure-block">
+        <img src="assets/figures/fig7_family_rank.png" alt="Mean rank per embodiment family for PPO, SAC, TD-MPC2 and TD-M(PC)2.">
+        <div class="cap">
+          <p><strong>Mean rank per embodiment family</strong> (1 = best), over all tasks and DoF variants of the family, with seeds averaged before ranking; &plusmn; is the half-width of a 95&percnt; bootstrap CI over the family's (task, DoF) cells. TD-M(PC)<sup>2</sup> attains the best mean rank in every locomotion family, reaching 1.33 in Quadruped and Humanoid-CMU, where value overestimation is most severe.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="figure-block">
+      <img class="narrow" src="assets/figures/fig15_rank_vs_dof.png" alt="Mean algorithm rank vs. DoF for PPO, SAC, TD-MPC2 and TD-M(PC)2.">
+      <div class="cap">
+        <p><strong>Mean algorithm rank vs. DoF.</strong> Rank averaged across all (family, task) cells at each DoF (DoF 8&ndash;256, excluding 80 which only appears for Humanoid CMU); 95&percnt; stratified-bootstrap CIs. TD-MPC2 starts near rank 1.5 at low DoF but degrades toward rank 3 at 128&ndash;256 DoF as value overestimation intensifies, while SAC rises to rank 1 at 256 DoF and TD-M(PC)<sup>2</sup> stays between ranks 1 and 2, consistent with the PC-loss benefit.</p>
       </div>
     </div>
 

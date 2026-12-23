@@ -679,6 +679,18 @@ h3 {
   background: var(--paper);
 }
 .figure-block .cap strong { color: var(--ink); font-weight: 600; }
+.figure-block img.narrow { max-width: 760px; margin: 0 auto; }
+.figure-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 24px;
+  align-items: start;
+}
+.figure-pair .figure-block { margin-top: 0; }
+@media (max-width: 760px) {
+  .figure-pair { grid-template-columns: 1fr; }
+}
 
 /* ---------- Table ---------- */
 .table-wrap { overflow-x: auto; margin-top: 4px; }

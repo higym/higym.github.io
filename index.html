@@ -206,10 +206,18 @@
       </div>
     </div>
 
-    <div class="figure-block">
-      <img class="narrow" style="max-width: 560px;" src="assets/figures/fig7_family_rank.png" alt="Mean rank per embodiment family for PPO, SAC, TD-MPC2 and TD-M(PC)2.">
-      <div class="cap">
-        <p><strong>Mean rank per embodiment family</strong> (1 = best), over all tasks and DoF variants of the family, with seeds averaged before ranking; &plusmn; is the half-width of a 95&percnt; bootstrap CI over the family's (task, DoF) cells. TD-M(PC)<sup>2</sup> attains the best mean rank in every locomotion family, reaching 1.33 in Quadruped and Humanoid-CMU, where value overestimation is most severe. Notably, TD-MPC2 is within 0.1 of TD-M(PC)<sup>2</sup> in Finger and ahead of it in Reacher.</p>
+    <div class="figure-pair">
+      <div class="figure-block">
+        <img src="assets/figures/fig6_win_rate.png" alt="Rank-1 win rate: PPO 0%, SAC 22.9%, TD-MPC2 25.0%, TD-M(PC)2 52.1%.">
+        <div class="cap">
+          <p><strong>Rank-1 win rate across HiGym.</strong> Fraction of (family, task, DoF) cells in which each algorithm achieves the highest asymptotic IQM. TD-M(PC)<sup>2</sup> wins 52.1&percnt; of cells overall, TD-MPC2 25.0&percnt;, and SAC 22.9&percnt;, while PPO wins none.</p>
+        </div>
+      </div>
+      <div class="figure-block">
+        <img src="assets/figures/fig7_family_rank.png" alt="Mean rank per embodiment family for PPO, SAC, TD-MPC2 and TD-M(PC)2.">
+        <div class="cap">
+          <p><strong>Mean rank per embodiment family</strong> (1 = best), over all tasks and DoF variants of the family, with seeds averaged before ranking; &plusmn; is the half-width of a 95&percnt; bootstrap CI over the family's (task, DoF) cells. TD-M(PC)<sup>2</sup> attains the best mean rank in every locomotion family, reaching 1.33 in Quadruped and Humanoid-CMU, where value overestimation is most severe. Notably, TD-MPC2 is within 0.1 of TD-M(PC)<sup>2</sup> in Finger and ahead of it in Reacher.</p>
+        </div>
       </div>
     </div>
 
